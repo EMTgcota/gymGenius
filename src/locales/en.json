@@ -1,3 +1,4 @@
+
 {
     "nav_create_routine": "Create Routine",
     "nav_saved_routines": "Saved Routines",
@@ -39,5 +40,8 @@
     "toast_exercise_replaced_title": "Exercise Replaced!",
     "toast_exercise_replaced_description": "{{oldExercise}} was replaced with {{newExercise}}.",
     "toast_replacement_failed_title": "Replacement Failed",
-    "toast_replacement_failed_description": "Could not replace the exercise. Please try again."
+    "toast_replacement_failed_description": "Could not replace the exercise. Please try again.",
+    "weekly_plan_select_days": "How many days a week do you want to train?",
+    "weekly_plan_select_placeholder": "Select number of days",
+    "weekly_plan_days": "{{count}} days"
 }

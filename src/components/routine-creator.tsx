@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -27,6 +28,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Card, CardContent } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { useLanguage } from '@/context/language-context';
+import WeeklyPlanCreator from './weekly-plan-creator';
 
 const formSchema = z.object({
   workoutFocus: z.string().min(3, {
@@ -105,13 +107,13 @@ export default function RoutineCreator() {
   };
 
   return (
-    <div>
-      <Card className="mt-8 shadow-lg">
+    <div className="mt-8">
+      <Card className="shadow-lg">
         <CardContent className="p-0">
           <Tabs defaultValue="daily" className="w-full">
             <TabsList className="grid w-full grid-cols-2 rounded-b-none rounded-t-lg h-12">
               <TabsTrigger value="daily" className="text-base h-full rounded-tl-md">{t('tabs_todays_routine')}</TabsTrigger>
-              <TabsTrigger value="weekly" className="text-base h-full rounded-tr-md" disabled>{t('tabs_weekly_plan')}</TabsTrigger>
+              <TabsTrigger value="weekly" className="text-base h-full rounded-tr-md">{t('tabs_weekly_plan')}</TabsTrigger>
             </TabsList>
             <TabsContent value="daily" className="p-6">
               <Form {...form}>
@@ -160,7 +162,7 @@ export default function RoutineCreator() {
               </Form>
             </TabsContent>
             <TabsContent value="weekly" className="p-6">
-              <p className="text-center text-muted-foreground">{t('weekly_plan_coming_soon')}</p>
+              <WeeklyPlanCreator />
             </TabsContent>
           </Tabs>
         </CardContent>

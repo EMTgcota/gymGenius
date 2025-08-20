@@ -1,3 +1,4 @@
+
 {
     "nav_create_routine": "Crear Rutina",
     "nav_saved_routines": "Rutinas Guardadas",
@@ -39,5 +40,8 @@
     "toast_exercise_replaced_title": "¡Ejercicio Reemplazado!",
     "toast_exercise_replaced_description": "{{oldExercise}} fue reemplazado por {{newExercise}}.",
     "toast_replacement_failed_title": "Falló el Reemplazo",
-    "toast_replacement_failed_description": "No se pudo reemplazar el ejercicio. Por favor, inténtalo de nuevo."
+    "toast_replacement_failed_description": "No se pudo reemplazar el ejercicio. Por favor, inténtalo de nuevo.",
+    "weekly_plan_select_days": "¿Cuántos días a la semana quieres entrenar?",
+    "weekly_plan_select_placeholder": "Selecciona el número de días",
+    "weekly_plan_days": "{{count}} días"
 }
