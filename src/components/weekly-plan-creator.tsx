@@ -92,6 +92,8 @@ export default function WeeklyPlanCreator() {
           const oldDayKey = oldLanguageWeekdays[index];
           if(oldData[oldDayKey]) {
             newDailyData[day] = oldData[oldDayKey];
+          } else if (dailyData[day]) {
+            newDailyData[day] = dailyData[day];
           } else {
             newDailyData[day] = { focus: '', routine: null };
           }
@@ -104,29 +106,53 @@ export default function WeeklyPlanCreator() {
   const handleFocusChange = (day: string, value: string) => {
     setDailyData(prev => ({
       ...prev,
-      [day]: { ...prev[day], focus: value },
+      [day]: { ...prev[day], focus: value, routine: null }, // Reset routine when focus changes
     }));
   };
 
   const removeDay = (dayToRemove: string) => {
-    setDailyData(prev => {
-      const newState = {...prev};
-      delete newState[dayToRemove];
-      return newState;
-    });
+    const newWeekdays = [...weekdays];
+    const newDailyData = { ...dailyData };
+    
+    const indexToRemove = newWeekdays.indexOf(dayToRemove);
+    if (indexToRemove === -1) return;
 
-    const newWeekdays = weekdays.filter(day => day !== dayToRemove);
+    delete newDailyData[dayToRemove];
+    
+    const allDays = weekdaysInSelectedLanguage;
+    const currentDaySet = new Set(newWeekdays);
+    let nextDayIndex = allDays.indexOf(newWeekdays[newWeekdays.length - 1]) + 1;
+    
+    let replacementDayFound = false;
+    while(nextDayIndex < allDays.length) {
+      const nextDay = allDays[nextDayIndex];
+      if(!currentDaySet.has(nextDay)) {
+        newWeekdays.splice(indexToRemove, 1, nextDay);
+        newDailyData[nextDay] = { focus: '', routine: null };
+        replacementDayFound = true;
+        break;
+      }
+      nextDayIndex++;
+    }
+
+    if(!replacementDayFound) {
+      newWeekdays.splice(indexToRemove, 1);
+    }
+    
     setWeekdays(newWeekdays);
+    setDailyData(newDailyData);
     setNumDays(newWeekdays.length);
   };
 
   const handleGeneratePlan = async () => {
-    const daysToGenerate = weekdays.map(day => ({
-        day,
-        focus: dailyData[day]?.focus || ''
-    }));
+    const daysToGenerate = weekdays
+      .map(day => ({
+          day,
+          focus: dailyData[day]?.focus || ''
+      }))
+      .filter(d => d.focus.trim() !== '');
 
-    if (daysToGenerate.every(d => !d.focus)) {
+    if (daysToGenerate.length === 0) {
       toast({
         variant: 'destructive',
         title: t('toast_error_title'),
@@ -208,23 +234,21 @@ export default function WeeklyPlanCreator() {
             {weekdays.map(day => (
               <AccordionItem value={day} key={day} asChild>
                 <Card>
-                  <div className="flex items-center justify-between p-6">
-                    <AccordionTrigger className="text-xl font-headline hover:no-underline flex-1">
+                    <AccordionTrigger className="text-xl w-full font-headline hover:no-underline p-6 flex justify-between">
                       {day}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeDay(day);
+                        }}
+                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 ml-4 shrink-0"
+                        aria-label={`Remove ${day}`}
+                      >
+                        <Trash2 className="h-5 w-5" />
+                      </Button>
                     </AccordionTrigger>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeDay(day);
-                      }}
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 ml-4"
-                      aria-label={`Remove ${day}`}
-                    >
-                      <Trash2 className="h-5 w-5" />
-                    </Button>
-                  </div>
                   <AccordionContent className="p-6 pt-0 space-y-4">
                     <Input 
                         placeholder={t('weekly_plan_muscle_placeholder')}
