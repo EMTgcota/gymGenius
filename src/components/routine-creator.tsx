@@ -26,6 +26,7 @@ import WorkoutDisplay from './workout-display';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Card, CardContent } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { useLanguage } from '@/context/language-context';
 
 const formSchema = z.object({
   workoutFocus: z.string().min(3, {
@@ -41,6 +42,7 @@ export default function RoutineCreator() {
   const [isReplacing, setIsReplacing] = React.useState<string | null>(null);
 
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,11 +60,11 @@ export default function RoutineCreator() {
       const result = await generateWorkoutRoutine(values);
       setRoutine(result);
     } catch (e: any) {
-      setError('Failed to generate workout routine. Please try again.');
+      setError(t('error_generate_routine'));
       toast({
         variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: e.message || 'There was a problem with your request.',
+        title: t('toast_error_title'),
+        description: e.message || t('toast_error_description'),
       });
     } finally {
       setIsLoading(false);
@@ -88,14 +90,14 @@ export default function RoutineCreator() {
       setRoutine({ exercises: updatedRoutineParsed });
 
       toast({
-        title: 'Exercise Replaced!',
-        description: `${exerciseName} was replaced with ${result.newExercise.name}.`,
+        title: t('toast_exercise_replaced_title'),
+        description: t('toast_exercise_replaced_description', { oldExercise: exerciseName, newExercise: result.newExercise.name }),
       });
     } catch (e: any) {
       toast({
         variant: 'destructive',
-        title: 'Replacement Failed',
-        description: e.message || 'Could not replace the exercise. Please try again.',
+        title: t('toast_replacement_failed_title'),
+        description: e.message || t('toast_replacement_failed_description'),
       });
     } finally {
       setIsReplacing(null);
@@ -108,8 +110,8 @@ export default function RoutineCreator() {
         <CardContent className="p-0">
           <Tabs defaultValue="daily" className="w-full">
             <TabsList className="grid w-full grid-cols-2 rounded-b-none rounded-t-lg h-12">
-              <TabsTrigger value="daily" className="text-base h-full rounded-tl-md">Today's Routine</TabsTrigger>
-              <TabsTrigger value="weekly" className="text-base h-full rounded-tr-md" disabled>Weekly Plan</TabsTrigger>
+              <TabsTrigger value="daily" className="text-base h-full rounded-tl-md">{t('tabs_todays_routine')}</TabsTrigger>
+              <TabsTrigger value="weekly" className="text-base h-full rounded-tr-md" disabled>{t('tabs_weekly_plan')}</TabsTrigger>
             </TabsList>
             <TabsContent value="daily" className="p-6">
               <Form {...form}>
@@ -119,12 +121,12 @@ export default function RoutineCreator() {
                     name="workoutFocus"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-lg">Workout Focus</FormLabel>
+                        <FormLabel className="text-lg">{t('form_workout_focus_label')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Full Body Strength, Cardio, Leg Day" {...field} />
+                          <Input placeholder={t('form_workout_focus_placeholder')} {...field} />
                         </FormControl>
                         <FormDescription>
-                          What is the main goal of your workout today?
+                          {t('form_workout_focus_description')}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -135,16 +137,16 @@ export default function RoutineCreator() {
                     name="personalLimitations"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-lg">Personal Limitations (Optional)</FormLabel>
+                        <FormLabel className="text-lg">{t('form_personal_limitations_label')}</FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder="e.g., sensitive knees, lower back pain, no access to a pull-up bar"
+                            placeholder={t('form_personal_limitations_placeholder')}
                             className="resize-none"
                             {...field}
                           />
                         </FormControl>
                         <FormDescription>
-                          Mention any injuries, limitations, or equipment constraints.
+                          {t('form_personal_limitations_description')}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -152,13 +154,13 @@ export default function RoutineCreator() {
                   />
                   <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isLoading ? 'Generating...' : 'Generate Routine'}
+                    {isLoading ? t('button_generating') : t('button_generate_routine')}
                   </Button>
                 </form>
               </Form>
             </TabsContent>
             <TabsContent value="weekly" className="p-6">
-              <p className="text-center text-muted-foreground">Weekly plan generator coming soon!</p>
+              <p className="text-center text-muted-foreground">{t('weekly_plan_coming_soon')}</p>
             </TabsContent>
           </Tabs>
         </CardContent>
@@ -167,14 +169,14 @@ export default function RoutineCreator() {
       {error && (
         <Alert variant="destructive" className="mt-8">
           <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
+          <AlertTitle>{t('error_title')}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {routine && (
         <div className="mt-8">
-          <h2 className="font-headline text-3xl font-bold text-center">Your Custom Routine</h2>
+          <h2 className="font-headline text-3xl font-bold text-center">{t('custom_routine_title')}</h2>
           <WorkoutDisplay
             routine={routine}
             onReplace={handleReplaceExercise}

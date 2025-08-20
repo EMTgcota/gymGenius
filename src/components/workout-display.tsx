@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useLanguage } from '@/context/language-context';
 import type { Routine } from '@/lib/types';
 import { Flame, HeartPulse, Loader2, RefreshCw, Save, Shield } from 'lucide-react';
 
@@ -19,6 +20,7 @@ interface WorkoutDisplayProps {
 }
 
 export default function WorkoutDisplay({ routine, onReplace, isReplacing }: WorkoutDisplayProps) {
+  const { t } = useLanguage();
   const getIcon = (name: string) => {
     const lowerCaseName = name.toLowerCase();
     if (lowerCaseName.includes('squat') || lowerCaseName.includes('lunge') || lowerCaseName.includes('deadlift')) {
@@ -38,11 +40,11 @@ export default function WorkoutDisplay({ routine, onReplace, isReplacing }: Work
             <TooltipTrigger asChild>
               <Button disabled size="lg">
                 <Save className="mr-2 h-4 w-4" />
-                Save Routine
+                {t('button_save_routine')}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Login to save your routines!</p>
+              <p>{t('tooltip_login_to_save')}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -72,7 +74,7 @@ export default function WorkoutDisplay({ routine, onReplace, isReplacing }: Work
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Get a different exercise</p>
+                  <p>{t('tooltip_get_different_exercise')}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -80,22 +82,22 @@ export default function WorkoutDisplay({ routine, onReplace, isReplacing }: Work
           <CardContent className="p-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-center mb-4">
               <div className="rounded-lg border p-4">
-                <p className="text-sm font-medium text-muted-foreground">Sets</p>
+                <p className="text-sm font-medium text-muted-foreground">{t('exercise_sets')}</p>
                 <p className="text-2xl font-bold">{exercise.sets}</p>
               </div>
               <div className="rounded-lg border p-4">
-                <p className="text-sm font-medium text-muted-foreground">Reps</p>
+                <p className="text-sm font-medium text-muted-foreground">{t('exercise_reps')}</p>
                 <p className="text-2xl font-bold">{exercise.repetitions}</p>
               </div>
               <div className="rounded-lg border p-4 col-span-2 sm:col-span-1">
-                <p className="text-sm font-medium text-muted-foreground">Rest</p>
+                <p className="text-sm font-medium text-muted-foreground">{t('exercise_rest')}</p>
                 <p className="text-2xl font-bold">{exercise.restTime}</p>
               </div>
             </div>
             {exercise.description && (
               <Accordion type="single" collapsible>
                 <AccordionItem value="item-1">
-                  <AccordionTrigger>How to perform</AccordionTrigger>
+                  <AccordionTrigger>{t('accordion_how_to_perform')}</AccordionTrigger>
                   <AccordionContent className="text-base text-muted-foreground">
                     {exercise.description}
                   </AccordionContent>

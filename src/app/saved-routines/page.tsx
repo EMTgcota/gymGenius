@@ -1,15 +1,19 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLanguage } from '@/context/language-context';
 import { FileClock } from 'lucide-react';
 
 export default function SavedRoutinesPage() {
+  const { t } = useLanguage();
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8">
       <div className="text-center">
         <h1 className="font-headline text-4xl font-bold tracking-tight lg:text-5xl">
-          Saved Routines
+          {t('saved_routines_title')}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          Your personalized workout plans will be stored here.
+          {t('saved_routines_subtitle')}
         </p>
       </div>
       <Card className="mt-8 text-center">
@@ -19,9 +23,9 @@ export default function SavedRoutinesPage() {
           </div>
         </CardHeader>
         <CardContent>
-            <CardTitle className="font-headline text-2xl">Coming Soon!</CardTitle>
+            <CardTitle className="font-headline text-2xl">{t('coming_soon_title')}</CardTitle>
             <p className="text-muted-foreground mt-2">
-                We're working on this feature. Log in to be the first to know when you can save routines!
+                {t('coming_soon_saved_routines')}
             </p>
         </CardContent>
       </Card>

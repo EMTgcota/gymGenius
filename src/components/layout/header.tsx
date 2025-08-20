@@ -13,16 +13,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useLanguage } from '@/context/language-context';
 
-const navLinks = [
-  { href: '/', label: 'Create Routine' },
-  { href: '/saved-routines', label: 'Saved Routines' },
-  { href: '/statistics', label: 'My Statistics' },
-];
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-  const [language, setLanguage] = React.useState('EN');
+  const { language, setLanguage, t } = useLanguage();
+
+  const navLinks = [
+    { href: '/', label: t('nav_create_routine') },
+    { href: '/saved-routines', label: t('nav_saved_routines') },
+    { href: '/statistics', label: t('nav_my_statistics') },
+  ];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -50,16 +52,16 @@ export default function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm">
-                  {language}
+                  {language.toUpperCase()}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setLanguage('EN')}>EN</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('ES')}>ES</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')}>EN</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('es')}>ES</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="ghost">Log In</Button>
-            <Button>Sign Up</Button>
+            <Button variant="ghost">{t('login_button')}</Button>
+            <Button>{t('signup_button')}</Button>
           </nav>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -98,16 +100,16 @@ export default function Header() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="w-full">
-                          {language}
+                          {language.toUpperCase()}
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="w-[calc(100vw-3rem)]">
-                        <DropdownMenuItem onClick={() => { setLanguage('EN'); setIsMenuOpen(false); }}>EN</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => { setLanguage('ES'); setIsMenuOpen(false); }}>ES</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setLanguage('en'); setIsMenuOpen(false); }}>EN</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setLanguage('es'); setIsMenuOpen(false); }}>ES</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button variant="ghost">Log In</Button>
-                    <Button>Sign Up</Button>
+                    <Button variant="ghost">{t('login_button')}</Button>
+                    <Button>{t('signup_button')}</Button>
                 </div>
               </div>
             </SheetContent>

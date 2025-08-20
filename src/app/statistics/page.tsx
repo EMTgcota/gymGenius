@@ -1,15 +1,19 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLanguage } from '@/context/language-context';
 import { LineChart } from 'lucide-react';
 
 export default function StatisticsPage() {
+  const { t } = useLanguage();
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8">
       <div className="text-center">
         <h1 className="font-headline text-4xl font-bold tracking-tight lg:text-5xl">
-          My Statistics
+          {t('statistics_title')}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          Track your progress and celebrate your achievements.
+          {t('statistics_subtitle')}
         </p>
       </div>
       <Card className="mt-8 text-center">
@@ -19,9 +23,9 @@ export default function StatisticsPage() {
             </div>
         </CardHeader>
         <CardContent>
-            <CardTitle className="font-headline text-2xl">Coming Soon!</CardTitle>
+            <CardTitle className="font-headline text-2xl">{t('coming_soon_title')}</CardTitle>
             <p className="text-muted-foreground mt-2">
-                This is where you'll see detailed statistics about your workouts. Stay tuned!
+                {t('coming_soon_statistics')}
             </p>
         </CardContent>
       </Card>
