@@ -83,10 +83,18 @@ export default function WeeklyPlanCreator() {
       const newWeekdays = weekdaysInSelectedLanguage.slice(0, numDays);
       setWeekdays(newWeekdays);
 
-      const newDailyData: { [key: string]: DailyRoutineData } = {};
-      newWeekdays.forEach(day => {
-        const oldDayKey = Object.keys(dailyData).find(d => allWeekdays.en.indexOf(d) === newWeekdays.indexOf(day) || allWeekdays.es.indexOf(d) === newWeekdays.indexOf(day));
-        newDailyData[day] = oldDayKey ? dailyData[oldDayKey] : { focus: '', routine: null };
+      const oldData = {...dailyData};
+      const newDailyData: { [key:string]: DailyRoutineData } = {};
+
+      const oldLanguageWeekdays = allWeekdays[language === 'en' ? 'es' : 'en'];
+
+      newWeekdays.forEach((day, index) => {
+          const oldDayKey = oldLanguageWeekdays[index];
+          if(oldData[oldDayKey]) {
+            newDailyData[day] = oldData[oldDayKey];
+          } else {
+            newDailyData[day] = { focus: '', routine: null };
+          }
       });
       setDailyData(newDailyData);
     }
@@ -100,7 +108,16 @@ export default function WeeklyPlanCreator() {
   };
 
   const removeDay = (dayToRemove: string) => {
-    const newWeekdays = weekdays.filter(day => day !== dayToRemove);
+    const currentWeekdays = allWeekdays[language] || allWeekdays.en;
+    let newWeekdays = weekdays.filter(day => day !== dayToRemove);
+    
+    if (weekdays.length < 7 && newWeekdays.length === weekdays.length -1) {
+        const availableDays = currentWeekdays.filter(day => !newWeekdays.includes(day));
+        if(availableDays.length > 0) {
+            newWeekdays.push(availableDays[0]);
+        }
+    }
+    
     setWeekdays(newWeekdays);
     setNumDays(newWeekdays.length);
 
