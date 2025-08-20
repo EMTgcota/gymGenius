@@ -109,45 +109,24 @@ export default function WeeklyPlanCreator() {
   };
 
   const removeDay = (dayToRemove: string) => {
-    const fullWeek = allWeekdays[language] || allWeekdays.en;
-    
-    let currentDays = weekdays.filter(day => day !== dayToRemove);
-
-    const lastDayInList = currentDays[currentDays.length - 1] || dayToRemove;
-    const lastDayIndex = fullWeek.indexOf(lastDayInList);
-    
-    let nextDayIndex = (lastDayIndex + 1) % fullWeek.length;
-    let nextAvailableDay = fullWeek[nextDayIndex];
-
-    while(currentDays.includes(nextAvailableDay) && currentDays.length < fullWeek.length) {
-      nextDayIndex = (nextDayIndex + 1) % fullWeek.length;
-      nextAvailableDay = fullWeek[nextDayIndex];
-    }
-    
-    if (currentDays.length < (numDays || 0) && !currentDays.includes(nextAvailableDay)) {
-       currentDays.push(nextAvailableDay);
-    }
-
-    currentDays.sort((a, b) => fullWeek.indexOf(a) - fullWeek.indexOf(b));
-    setWeekdays(currentDays);
-
     setDailyData(prev => {
-        const newState = {...prev};
-        delete newState[dayToRemove];
-        if (!newState[nextAvailableDay]) {
-          newState[nextAvailableDay] = { focus: '', routine: null };
-        }
-        return newState;
+      const newState = {...prev};
+      delete newState[dayToRemove];
+      return newState;
     });
+
+    const newWeekdays = weekdays.filter(day => day !== dayToRemove);
+    setWeekdays(newWeekdays);
+    setNumDays(newWeekdays.length);
   };
 
   const handleGeneratePlan = async () => {
     const daysToGenerate = weekdays.map(day => ({
         day,
         focus: dailyData[day]?.focus || ''
-    })).filter(d => d.focus);
+    }));
 
-    if (daysToGenerate.length === 0) {
+    if (daysToGenerate.every(d => !d.focus)) {
       toast({
         variant: 'destructive',
         title: t('toast_error_title'),
@@ -196,7 +175,7 @@ export default function WeeklyPlanCreator() {
           >
             {t('weekly_plan_select_days')}
           </label>
-          <Select onValueChange={handleDayChange} value={numDays ? String(numDays) : ''}>
+          <Select onValueChange={handleDayChange} value={numDays !== null ? String(numDays) : ''}>
             <SelectTrigger id="days-select" className="w-full">
               <SelectValue placeholder={t('weekly_plan_select_placeholder')} />
             </SelectTrigger>

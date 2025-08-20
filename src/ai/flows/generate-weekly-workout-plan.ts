@@ -54,7 +54,7 @@ const prompt = ai.definePrompt({
   
   Consider any personal limitations provided by the user for all routines.
   
-  Return the entire weekly plan as a single JSON object. The keys of the object should be the days of the week, and the values should be the corresponding workout routines.
+  Return the entire weekly plan as a single JSON object. The keys of the object should be the days of the week, and the values should be the corresponding workout routines. If a focus for a day is not provided, you can suggest a rest day or a light activity.
 
   Workout Plan Request:
   {{#each days}}
