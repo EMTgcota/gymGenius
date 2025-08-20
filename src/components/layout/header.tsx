@@ -7,6 +7,12 @@ import { Menu, X } from 'lucide-react';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const navLinks = [
   { href: '/', label: 'Create Routine' },
@@ -16,6 +22,7 @@ const navLinks = [
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const [language, setLanguage] = React.useState('EN');
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -40,6 +47,17 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-2">
           <nav className="hidden items-center space-x-2 md:flex">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  {language}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => setLanguage('EN')}>EN</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('ES')}>ES</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button variant="ghost">Log In</Button>
             <Button>Sign Up</Button>
           </nav>
@@ -77,6 +95,17 @@ export default function Header() {
                     </nav>
                 </div>
                 <div className="border-t p-6 flex flex-col space-y-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="w-full">
+                          {language}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="w-[calc(100vw-3rem)]">
+                        <DropdownMenuItem onClick={() => { setLanguage('EN'); setIsMenuOpen(false); }}>EN</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setLanguage('ES'); setIsMenuOpen(false); }}>ES</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     <Button variant="ghost">Log In</Button>
                     <Button>Sign Up</Button>
                 </div>
