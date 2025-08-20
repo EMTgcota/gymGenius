@@ -208,7 +208,7 @@ export default function WeeklyPlanCreator() {
             <SelectContent>
               {[...Array(7)].map((_, i) => (
                 <SelectItem key={i + 1} value={String(i + 1)}>
-                  {t('weekly_plan_days', { count: i + 1 })}
+                 {t("weekly_plan_days", { count: i + 1 } as any)}
                 </SelectItem>
               ))}
             </SelectContent>
