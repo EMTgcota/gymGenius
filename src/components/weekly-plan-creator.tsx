@@ -98,6 +98,7 @@ export default function WeeklyPlanCreator() {
       });
       setDailyData(newDailyData);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
   const handleFocusChange = (day: string, value: string) => {
@@ -108,19 +109,27 @@ export default function WeeklyPlanCreator() {
   };
 
   const removeDay = (dayToRemove: string) => {
-    const currentWeekdays = allWeekdays[language] || allWeekdays.en;
-    let newWeekdays = weekdays.filter(day => day !== dayToRemove);
+    const fullWeek = allWeekdays[language] || allWeekdays.en;
+    let currentDays = [...weekdays];
     
-    if (weekdays.length < 7 && newWeekdays.length === weekdays.length -1) {
-        const availableDays = currentWeekdays.filter(day => !newWeekdays.includes(day));
-        if(availableDays.length > 0) {
-            newWeekdays.push(availableDays[0]);
-        }
+    // Remove the selected day
+    const dayIndexToRemove = currentDays.indexOf(dayToRemove);
+    if (dayIndexToRemove > -1) {
+      currentDays.splice(dayIndexToRemove, 1);
+
+      // Find the next available day to add
+      const nextAvailableDay = fullWeek.find(day => !currentDays.includes(day));
+
+      if (nextAvailableDay && currentDays.length < (numDays || 0)) {
+         currentDays.push(nextAvailableDay);
+         // Sort the days according to their order in the full week
+         currentDays.sort((a, b) => fullWeek.indexOf(a) - fullWeek.indexOf(b));
+      }
     }
     
-    setWeekdays(newWeekdays);
-    setNumDays(newWeekdays.length);
+    setWeekdays(currentDays);
 
+    // Update daily data, keeping existing data and removing the specific day
     setDailyData(prev => {
         const newState = {...prev};
         delete newState[dayToRemove];
