@@ -21,10 +21,11 @@ import { Card } from './ui/card';
 import { Loader2, Trash2 } from 'lucide-react';
 import * as React from 'react';
 import { Input } from './ui/input';
-import { generateDailyWorkout } from '@/ai/flows/generate-daily-workout';
 import { useToast } from '@/hooks/use-toast';
 import type { Routine } from '@/lib/types';
 import WorkoutDisplay from './workout-display';
+import { generateWeeklyWorkoutPlan } from '@/ai/flows/generate-weekly-workout-plan';
+import { Textarea } from './ui/textarea';
 
 const allWeekdays: { [key: string]: string[] } = {
   en: [
@@ -47,7 +48,7 @@ const allWeekdays: { [key: string]: string[] } = {
   ],
 };
 
-interface DailyRoutine {
+interface DailyRoutineData {
   focus: string;
   routine: Routine | null;
 }
@@ -58,21 +59,38 @@ export default function WeeklyPlanCreator() {
   const { toast } = useToast();
   const [numDays, setNumDays] = React.useState<number | null>(null);
   const [weekdays, setWeekdays] = React.useState<string[]>([]);
-  const [dailyData, setDailyData] = React.useState<{ [key: string]: DailyRoutine }>({});
-  const [isLoading, setIsLoading] = React.useState<string | null>(null);
+  const [dailyData, setDailyData] = React.useState<{ [key: string]: DailyRoutineData }>({});
+  const [personalLimitations, setPersonalLimitations] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  const weekdaysInSelectedLanguage = React.useMemo(() => allWeekdays[language] || allWeekdays.en, [language]);
 
   const handleDayChange = (value: string) => {
     const days = parseInt(value, 10);
     setNumDays(days);
-    const newWeekdays = allWeekdays[language].slice(0, days);
+    const newWeekdays = weekdaysInSelectedLanguage.slice(0, days);
     setWeekdays(newWeekdays);
     
-    const newDailyData: { [key: string]: DailyRoutine } = {};
+    const newDailyData: { [key: string]: DailyRoutineData } = {};
     newWeekdays.forEach(day => {
       newDailyData[day] = { focus: '', routine: null };
     });
     setDailyData(newDailyData);
   };
+
+  React.useEffect(() => {
+    if(numDays !== null) {
+      const newWeekdays = weekdaysInSelectedLanguage.slice(0, numDays);
+      setWeekdays(newWeekdays);
+
+      const newDailyData: { [key: string]: DailyRoutineData } = {};
+      newWeekdays.forEach(day => {
+        const oldDayKey = Object.keys(dailyData).find(d => allWeekdays.en.indexOf(d) === newWeekdays.indexOf(day) || allWeekdays.es.indexOf(d) === newWeekdays.indexOf(day));
+        newDailyData[day] = oldDayKey ? dailyData[oldDayKey] : { focus: '', routine: null };
+      });
+      setDailyData(newDailyData);
+    }
+  }, [language]);
 
   const handleFocusChange = (day: string, value: string) => {
     setDailyData(prev => ({
@@ -82,7 +100,10 @@ export default function WeeklyPlanCreator() {
   };
 
   const removeDay = (dayToRemove: string) => {
-    setWeekdays(prev => prev.filter(day => day !== dayToRemove));
+    const newWeekdays = weekdays.filter(day => day !== dayToRemove);
+    setWeekdays(newWeekdays);
+    setNumDays(newWeekdays.length);
+
     setDailyData(prev => {
         const newState = {...prev};
         delete newState[dayToRemove];
@@ -90,9 +111,13 @@ export default function WeeklyPlanCreator() {
     });
   };
 
-  const handleGenerateRoutine = async (day: string) => {
-    const focus = dailyData[day]?.focus;
-    if (!focus) {
+  const handleGeneratePlan = async () => {
+    const daysToGenerate = weekdays.map(day => ({
+        day,
+        focus: dailyData[day]?.focus || ''
+    })).filter(d => d.focus);
+
+    if (daysToGenerate.length === 0) {
       toast({
         variant: 'destructive',
         title: t('toast_error_title'),
@@ -101,51 +126,71 @@ export default function WeeklyPlanCreator() {
       return;
     }
 
-    setIsLoading(day);
+    setIsLoading(true);
     try {
-      const result = await generateDailyWorkout({ workoutFocus: focus });
-      setDailyData(prev => ({
-        ...prev,
-        [day]: { ...prev[day], routine: result },
-      }));
+      const result = await generateWeeklyWorkoutPlan({
+        days: daysToGenerate,
+        personalLimitations,
+      });
+
+      const newDailyData = {...dailyData};
+      Object.keys(result.plan).forEach(day => {
+        if (newDailyData[day]) {
+            newDailyData[day].routine = result.plan[day];
+        }
+      });
+      setDailyData(newDailyData);
+
     } catch (e: any) {
       toast({
         variant: 'destructive',
         title: t('error_title'),
-        description: t('error_generate_routine'),
+        description: e.message || t('error_generate_routine'),
       });
     } finally {
-      setIsLoading(null);
+      setIsLoading(false);
     }
   };
 
   const handleReplaceExercise = (day: string, exerciseName: string) => {
-    // This function will be passed to WorkoutDisplay, but since we are not implementing
-    // replacement in the weekly plan for now, it can be a no-op.
     console.log(`Replace exercise ${exerciseName} for ${day}`);
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <label
-          htmlFor="days-select"
-          className="block text-lg font-medium mb-2"
-        >
-          {t('weekly_plan_select_days')}
-        </label>
-        <Select onValueChange={handleDayChange} value={numDays ? String(numDays) : ''}>
-          <SelectTrigger id="days-select" className="w-full sm:w-[280px]">
-            <SelectValue placeholder={t('weekly_plan_select_placeholder')} />
-          </SelectTrigger>
-          <SelectContent>
-            {[...Array(7)].map((_, i) => (
-              <SelectItem key={i + 1} value={String(i + 1)}>
-                {t('weekly_plan_days', { count: i + 1 })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label
+            htmlFor="days-select"
+            className="block text-lg font-medium mb-2"
+          >
+            {t('weekly_plan_select_days')}
+          </label>
+          <Select onValueChange={handleDayChange} value={numDays ? String(numDays) : ''}>
+            <SelectTrigger id="days-select" className="w-full">
+              <SelectValue placeholder={t('weekly_plan_select_placeholder')} />
+            </SelectTrigger>
+            <SelectContent>
+              {[...Array(7)].map((_, i) => (
+                <SelectItem key={i + 1} value={String(i + 1)}>
+                  {t('weekly_plan_days', { count: i + 1 })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+            <label htmlFor="personal-limitations-weekly" className="block text-lg font-medium mb-2">
+                {t('form_personal_limitations_label')}
+            </label>
+            <Textarea
+                id="personal-limitations-weekly"
+                placeholder={t('form_personal_limitations_placeholder')}
+                className="resize-none"
+                value={personalLimitations}
+                onChange={(e) => setPersonalLimitations(e.target.value)}
+            />
+        </div>
       </div>
 
       {numDays !== null && weekdays.length > 0 && (
@@ -172,28 +217,12 @@ export default function WeeklyPlanCreator() {
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="p-6 pt-0 space-y-4">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                        <Input 
-                            placeholder={t('weekly_plan_muscle_placeholder')}
-                            value={dailyData[day]?.focus || ''}
-                            onChange={e => handleFocusChange(day, e.target.value)}
-                            className="flex-grow"
-                        />
-                        <Button 
-                            onClick={() => handleGenerateRoutine(day)} 
-                            disabled={isLoading === day}
-                            className="w-full sm:w-auto"
-                        >
-                            {isLoading === day ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    {t('button_generating')}
-                                </>
-                            ) : (
-                                t('button_generate_routine')
-                            )}
-                        </Button>
-                    </div>
+                    <Input 
+                        placeholder={t('weekly_plan_muscle_placeholder')}
+                        value={dailyData[day]?.focus || ''}
+                        onChange={e => handleFocusChange(day, e.target.value)}
+                        className="flex-grow"
+                    />
                     {dailyData[day]?.routine && (
                          <div className="mt-4">
                             <WorkoutDisplay
@@ -208,7 +237,17 @@ export default function WeeklyPlanCreator() {
               </AccordionItem>
             ))}
           </Accordion>
-          <div className="flex justify-center mt-8">
+          <div className="flex flex-col items-center justify-center gap-4 mt-8">
+            <Button size="lg" onClick={handleGeneratePlan} disabled={isLoading}>
+                {isLoading ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {t('button_generating')}
+                    </>
+                ) : (
+                    t('button_generate_routine')
+                )}
+            </Button>
             <Button size="lg" disabled={!isLoggedIn}>
               {t('button_save_weekly_plan')}
             </Button>

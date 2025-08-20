@@ -41,10 +41,10 @@
     "toast_exercise_replaced_description": "{{oldExercise}} was replaced with {{newExercise}}.",
     "toast_replacement_failed_title": "Replacement Failed",
     "toast_replacement_failed_description": "Could not replace the exercise. Please try again.",
-    "toast_muscle_group_required": "Please enter a muscle group to train.",
+    "toast_muscle_group_required": "Please enter at least one muscle group to train.",
     "weekly_plan_select_days": "How many days a week do you want to train?",
     "weekly_plan_select_placeholder": "Select number of days",
-    "weekly_plan_days": "{{count}} days",
+    "weekly_plan_days": "{{count}} day(s)",
     "weekly_plan_muscle_placeholder": "Enter muscle group to train (e.g., Chest, Back, Legs)",
     "button_save_weekly_plan": "Save Weekly Plan"
 }
