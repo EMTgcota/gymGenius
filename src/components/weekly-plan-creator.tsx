@@ -110,29 +110,33 @@ export default function WeeklyPlanCreator() {
 
   const removeDay = (dayToRemove: string) => {
     const fullWeek = allWeekdays[language] || allWeekdays.en;
-    let currentDays = [...weekdays];
     
-    // Remove the selected day
-    const dayIndexToRemove = currentDays.indexOf(dayToRemove);
-    if (dayIndexToRemove > -1) {
-      currentDays.splice(dayIndexToRemove, 1);
+    let currentDays = weekdays.filter(day => day !== dayToRemove);
 
-      // Find the next available day to add
-      const nextAvailableDay = fullWeek.find(day => !currentDays.includes(day));
+    const lastDayInList = currentDays[currentDays.length - 1] || dayToRemove;
+    const lastDayIndex = fullWeek.indexOf(lastDayInList);
+    
+    let nextDayIndex = (lastDayIndex + 1) % fullWeek.length;
+    let nextAvailableDay = fullWeek[nextDayIndex];
 
-      if (nextAvailableDay && currentDays.length < (numDays || 0)) {
-         currentDays.push(nextAvailableDay);
-         // Sort the days according to their order in the full week
-         currentDays.sort((a, b) => fullWeek.indexOf(a) - fullWeek.indexOf(b));
-      }
+    while(currentDays.includes(nextAvailableDay) && currentDays.length < fullWeek.length) {
+      nextDayIndex = (nextDayIndex + 1) % fullWeek.length;
+      nextAvailableDay = fullWeek[nextDayIndex];
     }
     
+    if (currentDays.length < (numDays || 0) && !currentDays.includes(nextAvailableDay)) {
+       currentDays.push(nextAvailableDay);
+    }
+
+    currentDays.sort((a, b) => fullWeek.indexOf(a) - fullWeek.indexOf(b));
     setWeekdays(currentDays);
 
-    // Update daily data, keeping existing data and removing the specific day
     setDailyData(prev => {
         const newState = {...prev};
         delete newState[dayToRemove];
+        if (!newState[nextAvailableDay]) {
+          newState[nextAvailableDay] = { focus: '', routine: null };
+        }
         return newState;
     });
   };
@@ -225,23 +229,23 @@ export default function WeeklyPlanCreator() {
             {weekdays.map(day => (
               <AccordionItem value={day} key={day} asChild>
                 <Card>
-                  <AccordionTrigger className="p-6 text-xl font-headline hover:no-underline">
-                    <div className="flex items-center justify-between w-full">
-                      <span>{day}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeDay(day);
-                        }}
-                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                        aria-label={`Remove ${day}`}
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  </AccordionTrigger>
+                  <div className="flex items-center justify-between p-6">
+                    <AccordionTrigger className="text-xl font-headline hover:no-underline flex-1">
+                      {day}
+                    </AccordionTrigger>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeDay(day);
+                      }}
+                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 ml-4"
+                      aria-label={`Remove ${day}`}
+                    >
+                      <Trash2 className="h-5 w-5" />
+                    </Button>
+                  </div>
                   <AccordionContent className="p-6 pt-0 space-y-4">
                     <Input 
                         placeholder={t('weekly_plan_muscle_placeholder')}
