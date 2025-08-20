@@ -41,7 +41,10 @@
     "toast_exercise_replaced_description": "{{oldExercise}} fue reemplazado por {{newExercise}}.",
     "toast_replacement_failed_title": "Falló el Reemplazo",
     "toast_replacement_failed_description": "No se pudo reemplazar el ejercicio. Por favor, inténtalo de nuevo.",
+    "toast_muscle_group_required": "Por favor, introduce un grupo muscular para entrenar.",
     "weekly_plan_select_days": "¿Cuántos días a la semana quieres entrenar?",
     "weekly_plan_select_placeholder": "Selecciona el número de días",
-    "weekly_plan_days": "{{count}} días"
+    "weekly_plan_days": "{{count}} días",
+    "weekly_plan_muscle_placeholder": "Introduce el grupo muscular a entrenar (ej: Pecho, Espalda, Piernas)",
+    "button_save_weekly_plan": "Guardar Plan Semanal"
 }
